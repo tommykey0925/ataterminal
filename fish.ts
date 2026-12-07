@@ -121,9 +121,9 @@ const ripples: Ripple[] = []
 
 /** Drops a few pellets at a point in picture units. */
 function feed(x: number, y: number) {
-  for (let i = 0; i < 5; i++) {
-    const a = Math.random() * Math.PI * 2
-    const r = Math.random() * 0.05
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + Math.random() * 1.2
+    const r = 0.03 + Math.random() * 0.06
     pellets.push({ x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, age: 0 })
   }
   ripples.push({ x, y, age: 0 })
@@ -260,7 +260,7 @@ function step(dt: number, ratio: number) {
     const p = pellets[i]!
     let eaten = p.age > 14
     for (const f of fishes) {
-      if (Math.hypot(p.x - f.x[0]!, p.y - f.y[0]!) < f.size * 0.07) {
+      if (Math.hypot(p.x - f.x[0]!, p.y - f.y[0]!) < f.size * 0.08) {
         eaten = true
         ripples.push({ x: p.x, y: p.y, age: 0.4 })
       }
@@ -477,17 +477,24 @@ function drawFish(fish: Fish, x: number, y: number) {
   }
 }
 
-function food(x: number, y: number) {
-  for (const p of pellets) {
-    const sink = clamp01(p.age / 14)
-    const d = Math.hypot(x - p.x, y - p.y) - 0.012 * (1 - sink * 0.5)
-    over(0.55, 0.33, 0.15, cover(d) * (1 - sink * 0.7))
-  }
+function ripplesAt(x: number, y: number) {
+  // Soft rings spreading where food lands: wide and faint, so they shade the water gently.
   for (const r of ripples) {
-    const radius = r.age * 0.32
-    const ring = Math.abs(Math.hypot(x - r.x, y - r.y) - radius)
-    const a = clamp01(1 - ring / 0.012) * clamp01(1 - r.age / 2.5) * 0.35
-    over(0.8, 0.95, 1, a)
+    const radius = r.age * 0.3
+    const ring = (Math.hypot(x - r.x, y - r.y) - radius) / 0.035
+    const a = Math.exp(-ring * ring) * clamp01(1 - r.age / 2.5) * 0.18
+    over(0.7, 0.9, 0.95, a)
+  }
+}
+
+function food(x: number, y: number) {
+  // Pellets float on the surface, bobbing, and soften as they soak.
+  for (const p of pellets) {
+    const soak = clamp01(p.age / 14)
+    const bob = 0.004 * Math.sin(p.age * 3 + p.x * 20)
+    const d = Math.hypot(x - p.x, y - p.y - bob) - 0.025 * (1 - soak * 0.3)
+    if (d > px) continue
+    over(0.86, 0.6, 0.32, cover(d) * (1 - soak * 0.5))
   }
 }
 
@@ -537,9 +544,10 @@ function pads(x: number, y: number) {
 function shade(x: number, y: number): number {
   water(x, y)
   shadows(x, y)
-  food(x, y)
+  ripplesAt(x, y)
   // Bigger fish swim deeper, under the smaller ones.
   for (const f of fishes) drawFish(f, x, y)
+  food(x, y)
   pads(x, y)
   const r = Math.round(clamp01(cr) * 255)
   const g = Math.round(clamp01(cg) * 255)
