@@ -11,14 +11,14 @@ const LIFT = -0.06
 // Every color the picture may use: the parts' colors, their shadows, and the sky's bands.
 const PALETTE = [
   0xffe6d8, 0xf1b8a5, 0x6b3a36, // skin, shadow, line
-  0x232a42, 0x141828, 0x5f73a8, 0x0a0b14, // hair
-  0x3a1a08, 0x8a4a1c, 0xf0a848, 0x1c0d0d, // eyes, lashes
-  0xffffff, 0xc8d0ec, 0xc8ecff, 0x7fb0d8, // whites, tears
+  0xdfe3f2, 0x9ea4cc, 0xffffff, 0x3c3f6a, // silver hair
+  0x4a0616, 0xa01e34, 0xff4d5e, 0x1c0d0d, // red eyes, lashes
+  0xc8d0ec, 0xc8ecff, 0x7fb0d8, // whites in shadow, tears
   0xff8c96, 0xf7b3b0, // blush
-  0x1e2235, 0x121522, 0xf4f1ea, 0xc9c4d6, // kimono
-  0xffc4d4, 0x6a1f2a, // petals, the mouth
-  0x1c1e42, 0x2a2348, 0x3e2a52, 0x56315a, 0x6e3a5e, // dusk, top to bottom
-  0x6a5a78, 0x9a7a80, // lights out of focus
+  0x7a1a2a, 0x4a0e1a, 0x1c1b24, 0xd8b05a, 0xd9263f, 0x140a14, // haori, collar, gold, ties
+  0x0a0d29, 0x10183a, 0x172349, 0x1f2d58, 0x283766, // night, top to bottom
+  0x33406e, 0x5f6c9c, 0xa9c4ff, // clouds, glow, rain
+  0xf6f1dc, 0xdcd6c0, 0x6a1f2a, // moon, its seas, the mouth
 ]
 const PR = PALETTE.map((c) => (c >> 16) & 255)
 const PG = PALETTE.map((c) => (c >> 8) & 255)

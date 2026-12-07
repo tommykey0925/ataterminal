@@ -1,4 +1,4 @@
-// 涙 — an original anime-style young man in a kimono, crying. Drawn flat, cel style: outlines,
+// 涙 — an original anime-style young man, silver-haired, crying in the rain under the moon. Drawn flat, cel style: outlines,
 // one base color and one shadow tone per part, highlights in the eyes and tears that catch the light.
 // Everything is a 2D signed distance field evaluated per pixel; `shade` returns 0xrrggbb.
 
@@ -165,20 +165,23 @@ function hex(n: number): [number, number, number] {
 const SKIN = hex(0xffe6d8)
 const SKIN_SHADOW = hex(0xf1b8a5)
 const SKIN_LINE = hex(0x6b3a36)
-const HAIR = hex(0x232a42)
-const HAIR_SHADOW = hex(0x141828)
-const HAIR_LIGHT = hex(0x5f73a8)
-const HAIR_LINE = hex(0x0a0b14)
-const IRIS_TOP = hex(0x3a1a08)
-const IRIS_BOTTOM = hex(0xf0a848)
+const HAIR = hex(0xdfe3f2)
+const HAIR_SHADOW = hex(0x9ea4cc)
+const HAIR_LIGHT = hex(0xffffff)
+const HAIR_LINE = hex(0x3c3f6a)
+const IRIS_TOP = hex(0x4a0616)
+const IRIS_BOTTOM = hex(0xff4d5e)
 const LASH = hex(0x1c0d0d)
 const TEAR = hex(0xc8ecff)
 const BLUSH = hex(0xff8c96)
-const HAORI = hex(0x1e2235)
-const HAORI_SHADOW = hex(0x121522)
-const COLLAR = hex(0xf4f1ea)
-const COLLAR_SHADOW = hex(0xc9c4d6)
-const PETAL = hex(0xffc4d4)
+const HAORI = hex(0x7a1a2a)
+const HAORI_SHADOW = hex(0x4a0e1a)
+const COLLAR = hex(0x1c1b24)
+const COLLAR_SHADOW = hex(0x0f0e15)
+const RAIN = hex(0xa9c4ff)
+const GOLD = hex(0xd8b05a)
+const MOON = hex(0xf6f1dc)
+const OUTLINE = hex(0x140a14)
 
 // ── Pose, set once per frame ───────────────────────────────────────────────────────────────
 
@@ -211,12 +214,14 @@ const BODY_X = [-1.6, -1.25, -0.75, -0.2, 0.2, 0.75, 1.25, 1.6, 1.6, -1.6]
 const BODY_Y = [-0.95, -0.86, -0.74, -0.7, -0.7, -0.74, -0.86, -0.95, -1.4, -1.4]
 
 // Hair: the locks of the bangs and the sides, and the hair behind the head.
-const BANGS = 11
+const BANGS = 9
 const bangs: Stroke[] = []
 for (let i = 0; i < BANGS; i++) bangs.push(makeStroke())
 const sideLocks = [makeStroke(), makeStroke(), makeStroke(), makeStroke()]
 const backLocks = [makeStroke(), makeStroke(), makeStroke(), makeStroke()]
 const tuft = makeStroke()
+const ponytail = [makeStroke(), makeStroke()]
+const tassel = makeStroke()
 const brows = [makeStroke(), makeStroke()]
 const collars = [makeStroke(), makeStroke(), makeStroke(), makeStroke()]
 // Tears: a stream down each cheek.
@@ -225,17 +230,15 @@ const streamLength = [0, 0]
 
 /** Root x, root y, tip x, tip y, width, bend: the bangs from the left. */
 const BANG_SHAPES = [
-  [-0.5, 0.48, -0.47, 0.02, 0.1, -0.06],
-  [-0.42, 0.6, -0.36, 0.1, 0.1, -0.05],
-  [-0.3, 0.66, -0.27, 0.04, 0.09, -0.04],
-  [-0.2, 0.68, -0.16, 0.14, 0.085, -0.03],
-  [-0.1, 0.7, -0.08, 0.02, 0.085, -0.02],
-  [0.0, 0.71, 0.0, 0.17, 0.08, 0.01],
-  [0.08, 0.7, 0.07, -0.01, 0.085, 0.03],
-  [0.18, 0.69, 0.16, 0.12, 0.085, 0.03],
-  [0.29, 0.66, 0.28, 0.03, 0.09, 0.04],
-  [0.4, 0.6, 0.37, 0.12, 0.1, 0.05],
-  [0.5, 0.48, 0.47, 0.0, 0.1, 0.06],
+  [-0.3, 0.66, -0.48, 0.04, 0.1, -0.05],
+  [-0.2, 0.7, -0.36, 0.16, 0.1, -0.05],
+  [-0.16, 0.72, -0.17, 0.2, 0.085, -0.02],
+  [-0.12, 0.72, 0.04, 0.16, 0.1, 0.08],
+  [-0.08, 0.72, 0.18, 0.09, 0.11, 0.1],
+  [-0.02, 0.71, 0.3, 0.05, 0.11, 0.12],
+  [0.05, 0.7, 0.41, 0.0, 0.11, 0.14],
+  [0.14, 0.68, 0.5, -0.07, 0.1, 0.14],
+  [0.28, 0.64, 0.52, 0.12, 0.09, 0.1],
 ]
 
 function pose(t: number) {
@@ -285,7 +288,14 @@ function pose(t: number) {
     streamLength[k] = reach
     setStroke(streams[k]!, s * 0.26, -0.1, s * 0.31, -0.27, s * 0.26, -0.11 - 0.36 * reach, 0.011, 0.007)
   }
-  setStroke(tuft, 0.04, 0.72, 0.12, 0.86, 0.22, 0.83, 0.025, 0.002)
+  setStroke(tuft, -0.14, 0.76, -0.1, 0.84, -0.02, 0.86, 0.02, 0.002)
+  // A long tail, tied low and laid forward over the left shoulder, swaying.
+  const swing = 0.03 * Math.sin(t * 0.8) + 0.01 * sob
+  setStroke(ponytail[0]!, -0.3, -0.36, -0.6, -0.72, -0.44 + swing, -1.25, 0.11, 0.03)
+  setStroke(ponytail[1]!, -0.32, -0.4, -0.5, -0.8, -0.3 + swing * 1.3, -1.15, 0.06, 0.01)
+  // A red tassel hanging from the right ear.
+  const sway = 0.015 * Math.sin(t * 1.7) + 0.01 * sob * Math.sin(t * 8)
+  setStroke(tassel, 0.47, -0.15, 0.48 + sway * 0.5, -0.24, 0.47 + sway, -0.33, 0.018, 0.026)
   // The kimono's collars, left over right: the under-collar white, the haori's edge dark.
   setStroke(collars[0]!, 0.24, -0.66, 0.15, -0.85, 0.0, -1.05, 0.045, 0.045)
   setStroke(collars[1]!, -0.24, -0.66, -0.15, -0.85, 0.02, -1.1, 0.045, 0.045)
@@ -296,41 +306,42 @@ function pose(t: number) {
 // ── Drawing ────────────────────────────────────────────────────────────────────────────────
 
 function background(x: number, y: number) {
-  // Dusk: indigo above, a warm haze below.
+  // Night: deep blue above, lighter at the horizon.
   const t = clamp01((1 - y) / 2)
-  cr = 0.11 + 0.32 * t * t
-  cg = 0.12 + 0.13 * t * t
-  cb = 0.26 + 0.12 * t
-  // Soft lights out of focus, drifting.
-  for (let i = 0; i < 7; i++) {
-    const bx = (hash(i + 3) * 3.2 - 1.6) + 0.05 * Math.sin(time * 0.2 + i)
-    const by = hash(i + 9) * 1.8 - 0.6 + 0.04 * Math.cos(time * 0.17 + i * 2)
-    const r = 0.08 + hash(i + 17) * 0.14
-    const d = Math.sqrt((x - bx) * (x - bx) + (y - by) * (y - by))
-    const a = clamp01((r - d) / 0.03) * (0.16 + 0.1 * hash(i + 5))
-    over(1.0, 0.78 + 0.15 * hash(i + 1), 0.6 + 0.3 * hash(i + 2), a)
+  cr = 0.04 + 0.1 * t
+  cg = 0.05 + 0.13 * t
+  cb = 0.16 + 0.22 * t
+  // The full moon, with its glow and a few dark seas.
+  const md = Math.sqrt((x - 0.78) * (x - 0.78) + (y - 0.5) * (y - 0.5))
+  over(0.55, 0.6, 0.8, clamp01((0.62 - md) / 0.62) * 0.35)
+  const moon = md - 0.3
+  if (moon < px) {
+    over(MOON[0], MOON[1], MOON[2], cover(moon))
+    const seas = Math.min(ellipse(x, y, 0.7, 0.58, 0.08, 0.06), ellipse(x, y, 0.88, 0.42, 0.1, 0.07), ellipse(x, y, 0.84, 0.62, 0.05, 0.04))
+    over(0.86, 0.84, 0.76, cover(seas) * cover(moon))
+  }
+  // Clouds drifting across, flat bands.
+  for (let i = 0; i < 3; i++) {
+    const cx = ((hash(i + 40) * 4 + time * 0.03 * (i + 1)) % 4) - 2
+    const cy = 0.2 + i * 0.28
+    const cloud = Math.min(ellipse(x, y, cx, cy, 0.5, 0.05), ellipse(x, y, cx + 0.2, cy + 0.04, 0.3, 0.05))
+    over(0.2, 0.24, 0.4, cover(cloud) * 0.85)
   }
 }
 
-function petals(x: number, y: number, front: boolean) {
-  const count = front ? 4 : 16
+/** Rain: streaks falling at a slant, a few heavy ones in front. */
+function rain(x: number, y: number, front: boolean) {
+  const count = front ? 10 : 46
   for (let i = 0; i < count; i++) {
-    const seed = i + (front ? 100 : 0)
-    const speed = 0.1 + hash(seed) * 0.08
-    const fall = (hash(seed + 1) * 2.6 + time * speed) % 2.6
-    const py = 1.3 - fall
-    const px0 = hash(seed + 2) * 3.4 - 1.7 + Math.sin(time * 0.8 + seed) * 0.12 - fall * 0.25
-    const size = front ? 0.035 : 0.016 + hash(seed + 3) * 0.012
-    const dx = x - px0
-    const dy = y - py
-    if (dx * dx + dy * dy > size * size * 4) continue
-    const spin = time * (1 + hash(seed + 4)) + seed
-    const c = Math.cos(spin)
-    const s = Math.sin(spin)
-    const lx = dx * c - dy * s
-    const ly = (dx * s + dy * c) / (0.45 + 0.55 * Math.abs(Math.sin(spin * 0.7)))
-    const d = ellipse(lx, ly, 0, 0, size, size * 0.6)
-    over(PETAL[0], PETAL[1], PETAL[2], cover(d) * (front ? 0.9 : 0.75))
+    const seed = i + (front ? 200 : 0)
+    const speed = front ? 3.2 : 2 + hash(seed) * 0.8
+    const fall = (hash(seed + 1) * 2.8 + time * speed) % 2.8
+    const ty = 1.4 - fall
+    const tx = hash(seed + 2) * 3.6 - 1.8 + fall * 0.18
+    const len = front ? 0.22 : 0.12
+    if (y < ty - 0.01 || y > ty + len + 0.01 || Math.abs(x - tx) > 0.1) continue
+    const d = segment(x, y, tx, ty, tx - len * 0.18, ty + len)
+    over(RAIN[0], RAIN[1], RAIN[2], clamp01(0.5 - (d - px * 0.3) / px) * (front ? 0.75 : 0.45))
   }
 }
 
@@ -358,7 +369,7 @@ function body(x: number, y: number) {
     const c = stroke(x, by, collars[k]!)
     if (c > px * 2) continue
     const dark = k >= 2
-    const [r, g, bl] = dark ? HAORI_SHADOW : COLLAR
+    const [r, g, bl] = dark ? GOLD : COLLAR
     over(r, g, bl, cover(c))
     if (!dark) {
       const inner = stroke(x + (k === 0 ? 0.02 : -0.02), by + 0.01, collars[k]!)
@@ -366,6 +377,20 @@ function body(x: number, y: number) {
     }
     over(HAIR_LINE[0], HAIR_LINE[1], HAIR_LINE[2], line(c, px * 0.5) * 0.9)
   }
+}
+
+function tail(x: number, y: number) {
+  let d = 1e9
+  for (const s of ponytail) d = Math.min(d, stroke(x, y, s))
+  if (d > px * 2) return
+  over(HAIR[0], HAIR[1], HAIR[2], cover(d))
+  // Shadow along its right side, and a red tie at the top.
+  const inner = stroke(x - 0.04, y, ponytail[0]!)
+  over(HAIR_SHADOW[0], HAIR_SHADOW[1], HAIR_SHADOW[2], cover(d) * cover(-inner))
+  over(HAIR_LINE[0], HAIR_LINE[1], HAIR_LINE[2], line(d, px * 0.5))
+  const tie = ellipse(x, y, -0.31, -0.42, 0.07, 0.035)
+  over(0.85, 0.15, 0.25, cover(tie))
+  over(OUTLINE[0], OUTLINE[1], OUTLINE[2], line(tie, px * 0.5))
 }
 
 function hairBack(x: number, y: number) {
@@ -541,7 +566,7 @@ function browsAndTears(x: number, y: number) {
   // Brows show through the bangs, as drawn.
   for (const s of brows) {
     const b = stroke(x, y, s)
-    if (b < px * 2) over(0.12, 0.1, 0.16, cover(b) * 0.85)
+    if (b < px * 2) over(0.42, 0.44, 0.6, cover(b) * 0.9)
   }
   for (let k = 0; k < 2; k++) {
     const st = streams[k]!
@@ -578,6 +603,20 @@ function browsAndTears(x: number, y: number) {
   }
 }
 
+function accents(x: number, y: number) {
+  // A beauty mark under the left eye.
+  over(0.3, 0.15, 0.15, cover(ellipse(x, y, -0.29, -0.15, 0.011, 0.011)))
+  // The tassel: a gold bead and red threads.
+  const t = stroke(x, y, tassel)
+  if (t < px * 2) {
+    over(0.8, 0.12, 0.2, cover(t))
+    over(OUTLINE[0], OUTLINE[1], OUTLINE[2], line(t, px * 0.5))
+  }
+  const bead = ellipse(x, y, 0.47, -0.14, 0.022, 0.022)
+  over(GOLD[0], GOLD[1], GOLD[2], cover(bead))
+  over(OUTLINE[0], OUTLINE[1], OUTLINE[2], line(bead, px * 0.5))
+}
+
 function drop(x: number, y: number, bx: number, by: number, r: number) {
   const d = ellipse(x, y, bx, by, r, r * 1.25)
   if (d > px * 2) return
@@ -590,7 +629,7 @@ function drop(x: number, y: number, bx: number, by: number, r: number) {
 /** The color at `x`, `y` in picture units (`y` up, -1 to 1 tall), as 0xrrggbb. */
 function shade(x: number, y: number): number {
   background(x, y)
-  petals(x, y, false)
+  rain(x, y, false)
   // Head-local coordinates: the head tilts and bobs about the neck.
   const qx = x - headX
   const qy = y - headY + 0.6
@@ -598,10 +637,12 @@ function shade(x: number, y: number): number {
   const hy = -qx * headSin + qy * headCos - 0.6
   hairBack(hx, hy)
   body(x, y)
+  tail(hx, hy)
   face(hx, hy)
   hairFront(hx, hy)
   browsAndTears(hx, hy)
-  petals(x, y, true)
+  accents(hx, hy)
+  rain(x, y, true)
   const r = Math.round(clamp01(cr) * 255)
   const g = Math.round(clamp01(cg) * 255)
   const b = Math.round(clamp01(cb) * 255)
