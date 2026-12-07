@@ -192,8 +192,8 @@ let sob = 0
 let time = 0
 let tremble = 0
 
-const FACE_R_X = [0.0, 0.3, 0.42, 0.45, 0.435, 0.39, 0.29, 0.15, 0.04, 0.0]
-const FACE_R_Y = [0.66, 0.6, 0.42, 0.16, -0.06, -0.24, -0.42, -0.57, -0.645, -0.655]
+const FACE_R_X = [0.0, 0.3, 0.43, 0.46, 0.452, 0.415, 0.34, 0.225, 0.1, 0.0]
+const FACE_R_Y = [0.66, 0.6, 0.42, 0.16, -0.04, -0.2, -0.34, -0.45, -0.515, -0.53]
 const FACE_X: number[] = []
 const FACE_Y: number[] = []
 for (let i = 0; i < FACE_R_X.length; i++) {
@@ -283,7 +283,7 @@ function pose(t: number) {
     // Tears run down the cheek from the eye's outer corner, longer as the cry goes on.
     const reach = clamp01(0.35 + t * 0.08) * (0.9 + 0.1 * Math.sin(t * 0.7 + k))
     streamLength[k] = reach
-    setStroke(streams[k]!, s * 0.255, -0.09, s * 0.3, -0.3, s * 0.22, -0.09 - 0.5 * reach, 0.011, 0.007)
+    setStroke(streams[k]!, s * 0.26, -0.1, s * 0.31, -0.27, s * 0.26, -0.11 - 0.36 * reach, 0.011, 0.007)
   }
   setStroke(tuft, 0.04, 0.72, 0.12, 0.86, 0.22, 0.83, 0.025, 0.002)
   // The kimono's collars, left over right: the under-collar white, the haori's edge dark.
@@ -399,7 +399,7 @@ function face(x: number, y: number) {
   // Blush, flushed from crying, with a few strokes across it.
   for (let k = 0; k < 2; k++) {
     const s = k === 0 ? -1 : 1
-    const e = ellipse(x, y, s * 0.24, -0.17, 0.12, 0.045)
+    const e = ellipse(x, y, s * 0.25, -0.17, 0.11, 0.04)
     if (e < 0.03) {
       over(BLUSH[0], BLUSH[1], BLUSH[2], clamp01(-e / 0.04) * (0.3 + 0.15 * sob) * inside)
       for (let i = 0; i < 3; i++) {
@@ -411,9 +411,9 @@ function face(x: number, y: number) {
   }
 
   // Nose: a short line and a touch of shadow.
-  const nose = segment(x, y, 0.005, -0.12, 0.02, -0.2)
+  const nose = segment(x, y, 0.006, -0.15, 0.018, -0.2)
   over(SKIN_LINE[0], SKIN_LINE[1], SKIN_LINE[2], clamp01(0.5 - (nose - px * 0.2) / px) * 0.45)
-  const tip = ellipse(x, y, 0.025, -0.205, 0.022, 0.01)
+  const tip = ellipse(x, y, 0.022, -0.205, 0.018, 0.008)
   over(SKIN_SHADOW[0] * 0.95, SKIN_SHADOW[1] * 0.9, SKIN_SHADOW[2] * 0.9, cover(tip) * 0.8)
 
   mouth(x, y)
@@ -423,11 +423,11 @@ function face(x: number, y: number) {
 }
 
 function mouth(x: number, y: number) {
-  if (Math.abs(x) > 0.1 || y > -0.3 || y < -0.45) return
-  const u = x / 0.065
+  if (Math.abs(x) > 0.1 || y > -0.26 || y < -0.42) return
+  const u = x / 0.055
   if (Math.abs(u) > 1.15) return
   // Corners turned down, trembling.
-  const top = -0.37 - 0.014 * u * u + tremble * Math.sin(u * 5 + time * 20)
+  const top = -0.315 - 0.012 * u * u + tremble * Math.sin(u * 5 + time * 20)
   const open = 0.006 + 0.024 * sob
   const bottom = top - open * (1 - u * u)
   if (Math.abs(u) < 1 && y < top && y > bottom) {
@@ -444,16 +444,16 @@ function mouth(x: number, y: number) {
 }
 
 function eye(x: number, y: number, s: number) {
-  const ex = s * 0.2
-  const ey = -0.03
+  const ex = s * 0.205
+  const ey = -0.05
   const dx = (x - ex) * s // positive toward the outer corner
   const dy = y - ey
   if (Math.abs(dx) > 0.17 || dy > 0.14 || dy < -0.12) return
-  const n = dx / 0.13
+  const n = dx / 0.135
   const n2 = Math.min(1, n * n)
   // The lids: the upper droops at the outer corner, the lower rises a little, from crying.
-  const openUpper = ey + 0.062 * Math.pow(1 - n2, 0.5) + 0.012 * n + 0.008
-  const lower = ey - 0.05 * Math.pow(1 - n2, 0.9) + 0.012 * n
+  const openUpper = ey + 0.072 * Math.pow(1 - n2, 0.5) + 0.008 * n + 0.008
+  const lower = ey - 0.058 * Math.pow(1 - n2, 0.9) + 0.01 * n
   const upper = openUpper + (lower + 0.004 - openUpper) * close
   const inEye = Math.abs(n) < 1 ? clamp01((upper - y) / px) * clamp01((y - lower) / px) : 0
 
@@ -464,7 +464,7 @@ function eye(x: number, y: number, s: number) {
     // The iris: dark above, warm amber below, looking a little down.
     const ix = ex - s * 0.01
     const iy = ey - 0.008
-    const iris = ellipse(x, y, ix, iy, 0.052, 0.07)
+    const iris = ellipse(x, y, ix, iy, 0.057, 0.076)
     if (iris < px) {
       const g = clamp01((iy + 0.076 - y) / 0.152)
       const r = IRIS_TOP[0] + (IRIS_BOTTOM[0] - IRIS_TOP[0]) * g
