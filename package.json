@@ -1,0 +1,17 @@
+{
+  "name": "namida",
+  "version": "0.1.0",
+  "private": true,
+  "description": "涙 — a realistic ASCII animation of an original character crying, built with tui",
+  "type": "module",
+  "scripts": {
+    "start": "node app.ts",
+    "build": "scriptc build app.ts -o namida"
+  },
+  "dependencies": {
+    "tui": "^0.3.0"
+  },
+  "devDependencies": {
+    "scriptc": "^0.5.1"
+  }
+}
