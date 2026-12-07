@@ -254,6 +254,7 @@ function step(dt: number, ratio: number) {
     for (const r of ripples) r.age += h
   }
   for (const f of fishes) follow(f)
+  placePads()
   // Food is eaten when a mouth reaches it, or dissolves.
   for (let i = pellets.length - 1; i >= 0; i--) {
     const p = pellets[i]!
@@ -411,7 +412,7 @@ function drawFish(fish: Fish, x: number, y: number) {
   }
 
   // Pectoral fins: two small paddles behind the head, rowing.
-  for (const k of [-1, 1]) {
+  for (let k = -1; k <= 1; k += 2) {
     const j = 4
     const hx = fish.x[j]!
     const hy = fish.y[j]!
@@ -460,7 +461,7 @@ function drawFish(fish: Fish, x: number, y: number) {
         const ex = fish.x[1]!
         const ey = fish.y[1]!
         const dir = Math.atan2(fish.y[0]! - ey, fish.x[0]! - ex)
-        for (const k of [-1, 1]) {
+        for (let k = -1; k <= 1; k += 2) {
           const off = radius(fish, 0.055) * 0.82
           const cx = ex + Math.cos(dir + (k * Math.PI) / 2) * off
           const cy = ey + Math.sin(dir + (k * Math.PI) / 2) * off
@@ -490,34 +491,42 @@ function food(x: number, y: number) {
   }
 }
 
-// Lily pads floating on the surface, turning slowly, over everything.
-const PADS = [
-  [-1.15, -0.55, 0.22, 0.3],
-  [1.2, 0.6, 0.27, 2.1],
-  [0.95, -0.72, 0.15, 4.0],
-]
+// Lily pads floating on the surface, turning slowly, over everything: x, y, radius, turn.
+const PADS = [-1.15, -0.55, 0.22, 0.3, 1.2, 0.6, 0.27, 2.1, 0.95, -0.72, 0.15, 4.0]
+const padX = new Float64Array(3)
+const padY = new Float64Array(3)
+
+function placePads() {
+  for (let i = 0; i < 3; i++) {
+    padX[i] = PADS[i * 4]! + 0.03 * Math.sin(time * 0.1 + PADS[i * 4 + 3]!)
+    padY[i] = PADS[i * 4 + 1]! + 0.02 * Math.cos(time * 0.13 + PADS[i * 4 + 3]!)
+  }
+}
 
 function pads(x: number, y: number) {
-  for (const [px0, py0, r, turn] of PADS) {
-    const cx = px0! + 0.03 * Math.sin(time * 0.1 + turn!)
-    const cy = py0! + 0.02 * Math.cos(time * 0.13 + turn!)
-    const dx = x - cx
-    const dy = y - cy
+  for (let i = 0; i < 3; i++) {
+    const r = PADS[i * 4 + 2]!
+    const turn = PADS[i * 4 + 3]!
+    const dx = x - padX[i]!
+    const dy = y - padY[i]!
+    // Far from the pad and its shadow: nothing to draw.
+    if (dx < -r - 0.05 || dx > r + 0.15 || dy < -r - 0.05 || dy > r + 0.18) continue
     // Its shadow, then the pad.
-    const shadow = Math.hypot(dx - 0.05, dy - 0.08) - r!
+    const shadow = Math.sqrt((dx - 0.05) * (dx - 0.05) + (dy - 0.08) * (dy - 0.08)) - r
     const sa = clamp01(0.5 - shadow / 0.05) * 0.35
     cr *= 1 - sa
     cg *= 1 - sa
     cb *= 1 - sa
-    const dist = Math.hypot(dx, dy)
-    let d = dist - r!
+    const dist = Math.sqrt(dx * dx + dy * dy)
+    let d = dist - r
+    if (d > px) continue
     // The notch: a narrow wedge cut to the center.
-    const a = Math.atan2(dy, dx) - turn! - time * 0.05
+    const a = Math.atan2(dy, dx) - turn - time * 0.05
     const wedge = Math.abs(wrapAngle(a))
     if (wedge < 0.22) d = Math.max(d, (0.22 - wedge) * dist * 0.9)
     if (d < px) {
       const veins = 0.92 + 0.08 * Math.sin(a * 14)
-      const edge = clamp01(dist / r!)
+      const edge = clamp01(dist / r)
       over((0.16 + 0.08 * edge) * veins, (0.42 + 0.12 * edge) * veins, 0.18 * veins, cover(d))
       over(0.55, 0.75, 0.4, clamp01(0.5 - (Math.abs(d) - px * 0.3) / px) * 0.4)
     }
