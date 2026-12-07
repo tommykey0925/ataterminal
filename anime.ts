@@ -342,7 +342,7 @@ function body(x: number, y: number) {
     // Folds: a shadow under each shoulder.
     const fold = Math.min(ellipse(x, by, -0.95, -1.25, 0.32, 0.3), ellipse(x, by, 0.95, -1.25, 0.32, 0.3))
     over(HAORI_SHADOW[0], HAORI_SHADOW[1], HAORI_SHADOW[2], cover(fold) * 0.8 * cover(b))
-    over(HAIR_LINE[0], HAIR_LINE[1], HAIR_LINE[2], line(b, px * 0.35))
+    over(HAIR_LINE[0], HAIR_LINE[1], HAIR_LINE[2], line(b, px * 0.5))
   }
   // The neck and the chest the collars open on.
   const n = polygon(x, by, NECK_X, NECK_Y)
@@ -351,7 +351,7 @@ function body(x: number, y: number) {
     // The chin's shadow on the neck.
     const chin = polygon(x - headX, y + 0.09 - headY, FACE_X, FACE_Y)
     over(SKIN_SHADOW[0], SKIN_SHADOW[1], SKIN_SHADOW[2], cover(chin) * cover(n))
-    over(SKIN_LINE[0], SKIN_LINE[1], SKIN_LINE[2], line(n, px * 0.3) * 0.8)
+    over(SKIN_LINE[0], SKIN_LINE[1], SKIN_LINE[2], line(n, px * 0.5) * 0.8)
   }
   // Collars: right first, the left crossing over it.
   for (const k of [0, 2, 1, 3]) {
@@ -364,7 +364,7 @@ function body(x: number, y: number) {
       const inner = stroke(x + (k === 0 ? 0.02 : -0.02), by + 0.01, collars[k]!)
       over(COLLAR_SHADOW[0], COLLAR_SHADOW[1], COLLAR_SHADOW[2], cover(-inner - 0.02) * 0.6 * cover(c))
     }
-    over(HAIR_LINE[0], HAIR_LINE[1], HAIR_LINE[2], line(c, px * 0.35) * 0.9)
+    over(HAIR_LINE[0], HAIR_LINE[1], HAIR_LINE[2], line(c, px * 0.5) * 0.9)
   }
 }
 
@@ -373,7 +373,7 @@ function hairBack(x: number, y: number) {
   for (const s of backLocks) d = Math.min(d, stroke(x, y, s))
   if (d > px * 2) return
   over(HAIR_SHADOW[0], HAIR_SHADOW[1], HAIR_SHADOW[2], cover(d))
-  over(HAIR_LINE[0], HAIR_LINE[1], HAIR_LINE[2], line(d, px * 0.4))
+  over(HAIR_LINE[0], HAIR_LINE[1], HAIR_LINE[2], line(d, px * 0.5))
 }
 
 function face(x: number, y: number) {
@@ -381,7 +381,7 @@ function face(x: number, y: number) {
   const ear = Math.min(ellipse(x, y, -0.45, -0.02, 0.06, 0.11), ellipse(x, y, 0.45, -0.02, 0.06, 0.11))
   if (ear < px * 2) {
     over(SKIN_SHADOW[0], SKIN_SHADOW[1], SKIN_SHADOW[2], cover(ear))
-    over(SKIN_LINE[0], SKIN_LINE[1], SKIN_LINE[2], line(ear, px * 0.35))
+    over(SKIN_LINE[0], SKIN_LINE[1], SKIN_LINE[2], line(ear, px * 0.5))
   }
   const f = polygon(x, y, FACE_X, FACE_Y)
   if (f > px * 2) return
@@ -405,21 +405,21 @@ function face(x: number, y: number) {
       for (let i = 0; i < 3; i++) {
         const lx = s * (0.18 + i * 0.045)
         const hatch = segment(x, y, lx + 0.012, -0.15, lx - 0.012, -0.19)
-        over(0.88, 0.42, 0.48, clamp01(0.5 - (hatch - px * 0.25) / px) * 0.55 * inside)
+        over(0.88, 0.42, 0.48, clamp01(0.5 - (hatch - px * 0.5) / px) * 0.55 * inside)
       }
     }
   }
 
   // Nose: a short line and a touch of shadow.
   const nose = segment(x, y, 0.006, -0.15, 0.018, -0.2)
-  over(SKIN_LINE[0], SKIN_LINE[1], SKIN_LINE[2], clamp01(0.5 - (nose - px * 0.2) / px) * 0.45)
+  over(SKIN_LINE[0], SKIN_LINE[1], SKIN_LINE[2], clamp01(0.5 - (nose - px * 0.5) / px) * 0.45)
   const tip = ellipse(x, y, 0.022, -0.205, 0.018, 0.008)
   over(SKIN_SHADOW[0] * 0.95, SKIN_SHADOW[1] * 0.9, SKIN_SHADOW[2] * 0.9, cover(tip) * 0.8)
 
   mouth(x, y)
   for (let k = 0; k < 2; k++) eye(x, y, k === 0 ? -1 : 1)
 
-  over(SKIN_LINE[0], SKIN_LINE[1], SKIN_LINE[2], line(f, px * 0.4))
+  over(SKIN_LINE[0], SKIN_LINE[1], SKIN_LINE[2], line(f, px * 0.5))
 }
 
 function mouth(x: number, y: number) {
@@ -437,7 +437,7 @@ function mouth(x: number, y: number) {
     if (sob > 0.3 && y > top - 0.01) over(0.97, 0.94, 0.94, a * 0.8)
   }
   const lipLine = Math.abs(y - top)
-  over(SKIN_LINE[0], SKIN_LINE[1], SKIN_LINE[2], clamp01(0.5 - (lipLine - px * 0.35) / px) * clamp01(1.1 - Math.abs(u)) * 0.9)
+  over(SKIN_LINE[0], SKIN_LINE[1], SKIN_LINE[2], clamp01(0.5 - (lipLine - px * 0.5) / px) * clamp01(1.1 - Math.abs(u)) * 0.9)
   // The lower lip's shine.
   const lip = ellipse(x, y, 0, top - open - 0.025, 0.035, 0.006)
   over(SKIN_SHADOW[0], SKIN_SHADOW[1], SKIN_SHADOW[2], cover(lip) * 0.6)
@@ -476,7 +476,7 @@ function eye(x: number, y: number, s: number) {
       if (y > upper - 0.035) over(IRIS_TOP[0] * 0.6, IRIS_TOP[1] * 0.6, IRIS_TOP[2] * 0.6, a * 0.7)
       const pupil = ellipse(x, y, ix, iy + 0.004, 0.022, 0.034)
       over(0.12, 0.05, 0.03, cover(pupil) * inEye)
-      over(0.25, 0.1, 0.04, line(iris, px * 0.3) * inEye)
+      over(0.25, 0.1, 0.04, line(iris, px * 0.5) * inEye)
     }
     // Tears welling along the lower lid, shimmering.
     const well = 0.022 * (1 - n2) * (0.75 + 0.25 * Math.sin(time * 2.3 + s))
@@ -503,11 +503,11 @@ function eye(x: number, y: number, s: number) {
   // The crease above, and the lower lashes at the outer corner.
   if (close < 0.5) {
     const crease = Math.abs(y - (openUpper + 0.03 - 0.008 * n))
-    if (n > -0.5 && n < 0.95) over(SKIN_LINE[0], SKIN_LINE[1], SKIN_LINE[2], clamp01(0.5 - (crease - px * 0.25) / px) * 0.55)
+    if (n > -0.5 && n < 0.95) over(SKIN_LINE[0], SKIN_LINE[1], SKIN_LINE[2], clamp01(0.5 - (crease - px * 0.5) / px) * 0.55)
   }
   if (n > 0.15 && n < 1) {
     const lowerLine = Math.abs(y - lower)
-    over(0.45, 0.22, 0.22, clamp01(0.5 - (lowerLine - px * 0.3) / px) * 0.7)
+    over(0.45, 0.22, 0.22, clamp01(0.5 - (lowerLine - px * 0.5) / px) * 0.7)
   }
 }
 
@@ -530,10 +530,10 @@ function hairFront(x: number, y: number) {
     over(HAIR_LIGHT[0], HAIR_LIGHT[1], HAIR_LIGHT[2], a * clamp01((0.016 - ring) / px) * (0.6 + 0.4 * clamp01((x + 0.5) / 0.6)))
   }
   // Fine lines between the locks.
-  over(HAIR_LINE[0], HAIR_LINE[1], HAIR_LINE[2], line(d, px * 0.4))
+  over(HAIR_LINE[0], HAIR_LINE[1], HAIR_LINE[2], line(d, px * 0.5))
   for (const s of bangs) {
     const lock = stroke(x, y, s)
-    if (y < 0.52 && lock < 0.01 && lock > -0.03) over(HAIR_LINE[0], HAIR_LINE[1], HAIR_LINE[2], line(lock, px * 0.25) * 0.7 * a)
+    if (y < 0.52 && lock < 0.01 && lock > -0.03) over(HAIR_LINE[0], HAIR_LINE[1], HAIR_LINE[2], line(lock, px * 0.5) * 0.7 * a)
   }
 }
 
@@ -582,7 +582,7 @@ function drop(x: number, y: number, bx: number, by: number, r: number) {
   const d = ellipse(x, y, bx, by, r, r * 1.25)
   if (d > px * 2) return
   over(TEAR[0], TEAR[1], TEAR[2], cover(d) * 0.85)
-  over(0.35, 0.55, 0.75, line(d, px * 0.3) * 0.7)
+  over(0.35, 0.55, 0.75, line(d, px * 0.5) * 0.7)
   const glint = ellipse(x, y, bx - r * 0.35, by + r * 0.4, r * 0.35, r * 0.35)
   over(1, 1, 1, cover(glint))
 }
